@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมนักสำรวจปฏิทิน ป.2 (พ.ศ. 2569)</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Sarabun", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 24px;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .badge.score { background: #fef3c7; color: #92400e; }
+    .badge.streak { background: #dcfce7; color: #166534; }
+    .badge.qnum { background: #e0f2fe; color: #075985; }
+
+    .game-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .calendar-wrap {
+      max-width: 460px;
+      margin: 0 auto 22px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .cal-header {
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+    }
+
+    .dow {
+      background: #f1f5f9;
+      padding: 8px 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dow.sun { color: var(--danger); }
+
+    .day-cell {
+      padding: 10px 4px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 600;
+      border-right: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .day-cell:nth-child(7n) { border-right: none; }
+    .day-cell.sun { color: var(--danger); }
+    .day-cell.empty { background: #fafafa; }
+    .day-cell.highlight {
+      background: #fde047;
+      color: #0f172a;
+      border-radius: 999px;
+      margin: 3px;
+      min-height: 38px;
+      font-weight: 800;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .choices { grid-template-columns: 1fr; }
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .choice-btn.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .choice-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: #dcfce7; color: #14532d; }
+    .feedback.no { background: #fef2f2; color: #991b1b; }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .summary {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .summary h2 {
+      font-size: 1.7rem;
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+    }
+
+    .stars {
+      font-size: 2.2rem;
+      margin: 10px 0 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📅 เกมนักสำรวจปฏิทิน (ป.2)</h1>
+        <p class="subtitle">ปฏิทินปี พ.ศ. 2569 — ฝึกอ่านวัน เดือน จำนวนวัน และนับวันล่วงหน้า/ย้อนหลัง</p>
+      </div>
+      <div class="stats">
+        <div class="badge qnum" id="qCounter">ข้อที่ 1 / 10</div>
+        <div class="badge score" id="scoreBadge">⭐ คะแนน: 0</div>
+        <div class="badge streak" id="streakBadge">🔥 ต่อเนื่อง: 0</div>
+      </div>
+    </header>
+
+    <main class="game-card" id="gameArea"></main>
+  </div>
+
+  <script>
+    const YEAR_BE = 2569;
+    const YEAR_AD = YEAR_BE - 543; // ค.ศ. 2026 (ไม่ใช่ปีอธิกสุรทิน กุมภาพันธ์มี 28 วัน)
+
+    const MONTHS = [
+      { name: "มกราคม", days: 31 },
+      { name: "กุมภาพันธ์", days: 28 },
+      { name: "มีนาคม", days: 31 },
+      { name: "เมษายน", days: 30 },
+      { name: "พฤษภาคม", days: 31 },
+      { name: "มิถุนายน", days: 30 },
+      { name: "กรกฎาคม", days: 31 },
+      { name: "สิงหาคม", days: 31 },
+      { name: "กันยายน", days: 30 },
+      { name: "ตุลาคม", days: 31 },
+      { name: "พฤศจิกายน", days: 30 },
+      { name: "ธันวาคม", days: 31 }
+    ];
+
+    const DOWS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+    const TOTAL_QUESTIONS = 10;
+
+    let state = {
+      qIndex: 0,
+      score: 0,
+      streak: 0,
+      questions: [],
+      answered: false
+    };
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function makeUniqueChoices(correct, pool) {
+      const choices = new Set([correct]);
+      for (const item of shuffle(pool)) {
+        if (choices.size >= 4) break;
+        choices.add(item);
+      }
+      return shuffle([...choices]);
+    }
+
+    function buildQuestion(type) {
+      const monthIndex = randInt(0, 11);
+      const monthObj = MONTHS[monthIndex];
+      const yearBE = YEAR_BE;
+      // คำนวณวันเริ่มต้นของเดือนตามปฏิทินจริงปี พ.ศ. 2569 (0 = อาทิตย์ ... 6 = เสาร์)
+      const startDow = new Date(YEAR_AD, monthIndex, 1).getDay();
+
+      if (type === "findDayOfWeek") {
+        const dateNum = randInt(1, monthObj.days);
+        const dowIdx = (startDow + (dateNum - 1)) % 7;
+        const answer = `วัน${DOWS[dowIdx]}`;
+        return {
+          monthName: monthObj.name,
+          yearBE,
+          daysInMonth: monthObj.days,
+          startDow,
+          highlightDate: dateNum,
+          prompt: `จากปฏิทินเดือน${monthObj.name} พ.ศ. ${yearBE} วันที่ ${dateNum} ตรงกับวันอะไร?`,
+          choices: makeUniqueChoices(answer, DOWS.map(d => `วัน${d}`)),
+          answer,
+          explain: `วันที่ ${dateNum} ${monthObj.name} ${yearBE} ตรงกับ${answer}ครับ`
+        };
+      }
+
+      if (type === "daysInMonth") {
+        const answer = `${monthObj.days} วัน`;
+        return {
+          monthName: monthObj.name,
+          yearBE,
+          daysInMonth: monthObj.days,
+          startDow,
+          highlightDate: null,
+          prompt: `เดือน${monthObj.name} พ.ศ. ${yearBE} มีทั้งหมดกี่วัน?`,
+          choices: makeUniqueChoices(answer, ["28 วัน", "29 วัน", "30 วัน", "31 วัน"]),
+          answer,
+          explain: `เดือน${monthObj.name} พ.ศ. ${yearBE} มี ${monthObj.days} วันครับ`
+        };
+      }
+
+      if (type === "forwardDate") {
+        const addDays = randInt(3, 10);
+        const baseDate = randInt(1, monthObj.days - addDays);
+        const targetDate = baseDate + addDays;
+        const answer = `วันที่ ${targetDate}`;
+        const candidates = [
+          targetDate,
+          Math.max(1, targetDate - 1),
+          Math.min(monthObj.days, targetDate + 1),
+          Math.max(1, targetDate - 2),
+          Math.min(monthObj.days, targetDate + 2)
+        ].map(n => `วันที่ ${n}`);
+
+        return {
+          monthName: monthObj.name,
+          yearBE,
+          daysInMonth: monthObj.days,
+          startDow,
+          highlightDate: baseDate,
+          prompt: `จากวันที่ ${baseDate} ${monthObj.name} นับต่อไปอีก ${addDays} วัน จะเป็นวันใดในเดือนนี้?`,
+          choices: makeUniqueChoices(answer, candidates),
+          answer,
+          explain: `${baseDate} + ${addDays} = ${targetDate} จึงตรงกับ${answer} ${monthObj.name}ครับ`
+        };
+      }
+
+      // backwardDate
+      const subDays = randInt(3, 9);
+      const baseDate = randInt(subDays + 1, monthObj.days);
+      const targetDate = baseDate - subDays;
+      const answer = `วันที่ ${targetDate}`;
+      const candidates = [
+        targetDate,
+        Math.max(1, targetDate - 1),
+        Math.min(monthObj.days, targetDate + 1),
+        Math.max(1, targetDate + 2),
+        Math.min(monthObj.days, baseDate)
+      ].map(n => `วันที่ ${n}`);
+
+      return {
+        monthName: monthObj.name,
+        yearBE,
+        daysInMonth: monthObj.days,
+        startDow,
+        highlightDate: baseDate,
+        prompt: `จากวันที่ ${baseDate} ${monthObj.name} นับย้อนกลับไป ${subDays} วัน จะเป็นวันใดในเดือนนี้?`,
+        choices: makeUniqueChoices(answer, candidates),
+        answer,
+        explain: `${baseDate} - ${subDays} = ${targetDate} จึงตรงกับ${answer} ${monthObj.name}ครับ`
+      };
+    }
+
+    function startNewGame() {
+      const types = ["findDayOfWeek", "daysInMonth", "forwardDate", "backwardDate"];
+      const qs = [];
+      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+        qs.push(buildQuestion(types[i % types.length]));
+      }
+      state = {
+        qIndex: 0,
+        score: 0,
+        streak: 0,
+        questions: shuffle(qs),
+        answered: false
+      };
+      renderQuestion();
+    }
+
+    function renderCalendar(q) {
+      let cells = "";
+      for (let i = 0; i < q.startDow; i++) {
+        cells += `<div class="day-cell empty"></div>`;
+      }
+      for (let d = 1; d <= q.daysInMonth; d++) {
+        const col = (q.startDow + (d - 1)) % 7;
+        const isSun = col === 0 ? "sun" : "";
+        const isHi = q.highlightDate === d ? "highlight" : "";
+        cells += `<div class="day-cell ${isSun} ${isHi}">${d}</div>`;
+      }
+
+      const dHeaders = DOWS.map((name, idx) =>
+        `<div class="dow ${idx === 0 ? "sun" : ""}">${name}</div>`
+      ).join("");
+
+      return `
+        <div class="calendar-wrap">
+          <div class="cal-header">${q.monthName} พ.ศ. ${q.yearBE}</div>
+          <div class="cal-grid">
+            ${dHeaders}
+            ${cells}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateHeader() {
+      document.getElementById("qCounter").textContent =
+        `ข้อที่ ${Math.min(state.qIndex + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
+      document.getElementById("scoreBadge").textContent = `⭐ คะแนน: ${state.score}`;
+      document.getElementById("streakBadge").textContent = `🔥 ต่อเนื่อง: ${state.streak}`;
+    }
+
+    function renderQuestion() {
+      updateHeader();
+      state.answered = false;
+      const q = state.questions[state.qIndex];
+      const area = document.getElementById("gameArea");
+
+      const buttonsHtml = q.choices
+        .map(c => `<button class="choice-btn" data-val="${c}">${c}</button>`)
+        .join("");
+
+      area.innerHTML = `
+        <div class="question-box">${q.prompt}</div>
+        ${renderCalendar(q)}
+        <div class="choices" id="choicesBox">${buttonsHtml}</div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="actions">
+          <button class="btn-primary" id="nextBtn" style="display:none;">
+            ${state.qIndex === TOTAL_QUESTIONS - 1 ? "ดูผลคะแนน" : "ข้อถัดไป →"}
+          </button>
+        </div>
+      `;
+
+      document.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.addEventListener("click", () => handleAnswer(btn.dataset.val, btn));
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        state.qIndex++;
+        if (state.qIndex < TOTAL_QUESTIONS) {
+          renderQuestion();
+        } else {
+          renderSummary();
+        }
+      });
+    }
+
+    function handleAnswer(selected, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.questions[state.qIndex];
+      const fb = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+
+      document.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.val === q.answer) {
+          btn.classList.add("correct");
+        }
+      });
+
+      if (selected === q.answer) {
+        state.streak += 1;
+        const bonus = state.streak >= 3 ? 5 : 0;
+        state.score += 10 + bonus;
+        fb.className = "feedback show ok";
+        fb.textContent = `🎉 เก่งมาก! ${q.explain} (+${10 + bonus} คะแนน)`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        state.streak = 0;
+        fb.className = "feedback show no";
+        fb.textContent = `❌ ยังไม่ถูกนะ คำตอบที่ถูกคือ "${q.answer}" — ${q.explain}`;
+      }
+
+      updateHeader();
+      nextBtn.style.display = "inline-block";
+    }
+
+    function renderSummary() {
+      updateHeader();
+      const maxScore = TOTAL_QUESTIONS * 10;
+      const ratio = state.score / maxScore;
+      let stars = "⭐";
+      let msg = "ลองฝึกอ่านปฏิทินอีกนิด เก่งขึ้นแน่นอน!";
+      if (ratio >= 0.8) {
+        stars = "⭐⭐⭐";
+        msg = "ยอดเยี่ยมมาก! เป็นนักสำรวจปฏิทินตัวจริง";
+      } else if (ratio >= 0.5) {
+        stars = "⭐⭐";
+        msg = "ทำได้ดีมาก! อ่านปฏิทินได้คล่องขึ้นแล้ว";
+      }
+
+      document.getElementById("gameArea").innerHTML = `
+        <div class="summary">
+          <h2>จบเกมแล้ว!</h2>
+          <div class="stars">${stars}</div>
+          <p style="font-size:1.25rem; font-weight:700;">คะแนนรวม: ${state.score} คะแนน</p>
+          <p style="color:var(--muted); font-size:1.05rem;">${msg}</p>
+          <div class="actions" style="justify-content:center; margin-top:24px;">
+            <button class="btn-primary" id="replayBtn">เล่นใหม่อีกครั้ง</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("replayBtn").addEventListener("click", startNewGame);
+    }
+
+    startNewGame();
+  </script>
+</body>
+</html>
