@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>เกมนักสำรวจปฏิทิน ป.2 (พ.ศ. 2569)</title>
   <style>
     :root {
@@ -21,88 +21,118 @@
     * {
       box-sizing: border-box;
       font-family: "Sarabun", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       margin: 0;
       background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
       color: var(--text);
-      min-height: 100vh;
-      padding: 20px;
+      min-height: 100dvh;
+      padding: clamp(10px, 2.5vw, 24px);
+      overflow-x: hidden;
     }
 
     .container {
-      max-width: 820px;
+      width: 100%;
+      max-width: 960px;
       margin: 0 auto;
     }
 
+    /* Header */
     header {
       background: var(--card);
-      border-radius: 20px;
-      padding: 18px 24px;
+      border-radius: clamp(14px, 2vw, 20px);
+      padding: clamp(12px, 2.2vw, 20px) clamp(14px, 2.5vw, 24px);
       box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: clamp(12px, 2vw, 18px);
+    }
+
+    .brand {
+      min-width: 0;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: clamp(1.15rem, 3.2vw, 1.55rem);
       color: var(--primary-dark);
+      line-height: 1.25;
     }
 
     .subtitle {
       margin: 4px 0 0;
-      font-size: 0.95rem;
+      font-size: clamp(0.8rem, 2.2vw, 0.95rem);
       color: var(--muted);
     }
 
     .stats {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
     }
 
     .badge {
       background: #f1f5f9;
-      border-radius: 12px;
-      padding: 8px 14px;
+      border-radius: 10px;
+      padding: 6px 12px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: clamp(0.8rem, 2vw, 0.95rem);
+      white-space: nowrap;
+      text-align: center;
     }
 
     .badge.score { background: #fef3c7; color: #92400e; }
     .badge.streak { background: #dcfce7; color: #166534; }
     .badge.qnum { background: #e0f2fe; color: #075985; }
 
+    /* Game Card */
     .game-card {
       background: var(--card);
-      border-radius: 24px;
-      padding: 24px;
+      border-radius: clamp(16px, 2.5vw, 24px);
+      padding: clamp(14px, 2.8vw, 26px);
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
     }
 
     .question-box {
       background: #f8fafc;
       border: 2px solid #bae6fd;
-      border-radius: 16px;
-      padding: 16px 20px;
-      font-size: 1.2rem;
+      border-radius: 14px;
+      padding: clamp(12px, 2.2vw, 16px) clamp(14px, 2.5vw, 20px);
+      font-size: clamp(1rem, 2.6vw, 1.25rem);
       font-weight: 700;
-      line-height: 1.5;
-      margin-bottom: 20px;
+      line-height: 1.45;
+      margin-bottom: clamp(14px, 2.5vw, 22px);
     }
 
+    /* Responsive Content Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(14px, 2.5vw, 24px);
+      align-items: start;
+    }
+
+    /* Desktop 2-Column Layout */
+    @media (min-width: 900px) {
+      .game-layout {
+        grid-template-columns: 1.15fr 1fr;
+        align-items: center;
+      }
+    }
+
+    /* Calendar */
     .calendar-wrap {
-      max-width: 460px;
-      margin: 0 auto 22px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
       border: 2px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
       background: #fff;
     }
@@ -111,34 +141,43 @@
       background: var(--primary);
       color: #fff;
       text-align: center;
-      padding: 12px;
-      font-size: 1.15rem;
+      padding: clamp(9px, 1.8vw, 12px);
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
       font-weight: 700;
     }
 
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       text-align: center;
     }
 
     .dow {
       background: #f1f5f9;
-      padding: 8px 4px;
+      padding: 8px 2px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: clamp(0.78rem, 2vw, 0.9rem);
       border-bottom: 1px solid var(--border);
     }
 
     .dow.sun { color: var(--danger); }
 
+    /* สลับชื่อวันเต็ม/ย่อตามขนาดจอ */
+    .dow-short { display: none; }
+    .dow-full { display: inline; }
+
+    @media (max-width: 599px) {
+      .dow-short { display: inline; }
+      .dow-full { display: none; }
+    }
+
     .day-cell {
-      padding: 10px 4px;
-      min-height: 44px;
+      padding: 6px 2px;
+      min-height: clamp(36px, 9vw, 46px);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: clamp(0.9rem, 2.4vw, 1.02rem);
       font-weight: 600;
       border-right: 1px solid #f1f5f9;
       border-bottom: 1px solid #f1f5f9;
@@ -147,22 +186,34 @@
     .day-cell:nth-child(7n) { border-right: none; }
     .day-cell.sun { color: var(--danger); }
     .day-cell.empty { background: #fafafa; }
+
     .day-cell.highlight {
       background: #fde047;
       color: #0f172a;
       border-radius: 999px;
-      margin: 3px;
-      min-height: 38px;
+      width: clamp(30px, 7.5vw, 38px);
+      height: clamp(30px, 7.5vw, 38px);
+      min-height: auto;
+      margin: auto;
       font-weight: 800;
+      border: none;
+    }
+
+    /* Interaction Panel (Choices + Feedback + Actions) */
+    .interaction-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .choices {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 12px);
     }
 
-    @media (max-width: 560px) {
+    /* จอเล็กมากๆ แสดงเป็น 1 คอลัมน์ */
+    @media (max-width: 340px) {
       .choices { grid-template-columns: 1fr; }
     }
 
@@ -170,24 +221,35 @@
       background: #ffffff;
       border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 1.05rem;
+      padding: clamp(12px, 2.5vw, 15px) 10px;
+      min-height: 52px;
+      font-size: clamp(0.95rem, 2.4vw, 1.08rem);
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
+      touch-action: manipulation;
       transition: all 0.15s ease;
       text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .choice-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: #f0f9ff;
-      transform: translateY(-1px);
+    @media (hover: hover) {
+      .choice-btn:hover:not(:disabled) {
+        border-color: var(--primary);
+        background: #f0f9ff;
+        transform: translateY(-1px);
+      }
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
     .choice-btn:disabled {
       cursor: default;
-      opacity: 0.92;
+      opacity: 0.94;
     }
 
     .choice-btn.correct {
@@ -203,9 +265,9 @@
     }
 
     .feedback {
-      margin-top: 18px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-radius: 14px;
+      font-size: clamp(0.9rem, 2.2vw, 1rem);
       font-weight: 700;
       display: none;
       line-height: 1.5;
@@ -216,7 +278,6 @@
     .feedback.no { background: #fef2f2; color: #991b1b; }
 
     .actions {
-      margin-top: 18px;
       display: flex;
       justify-content: flex-end;
       gap: 10px;
@@ -227,27 +288,54 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 12px 22px;
-      font-size: 1rem;
+      padding: 13px 24px;
+      min-height: 48px;
+      font-size: clamp(0.95rem, 2.4vw, 1.05rem);
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease;
     }
 
     .btn-primary:hover { background: var(--primary-dark); }
 
+    /* Mobile Header & Button Adjustments */
+    @media (max-width: 599px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .badge {
+        padding: 6px 4px;
+        font-size: 0.78rem;
+      }
+
+      .actions .btn-primary {
+        width: 100%;
+      }
+    }
+
     .summary {
       text-align: center;
-      padding: 16px 8px;
+      padding: clamp(12px, 3vw, 24px) 8px;
     }
 
     .summary h2 {
-      font-size: 1.7rem;
+      font-size: clamp(1.4rem, 4vw, 1.8rem);
       margin: 0 0 10px;
       color: var(--primary-dark);
     }
 
     .stars {
-      font-size: 2.2rem;
+      font-size: clamp(2rem, 6vw, 2.6rem);
       margin: 10px 0 16px;
     }
   </style>
@@ -255,14 +343,14 @@
 <body>
   <div class="container">
     <header>
-      <div>
+      <div class="brand">
         <h1>📅 เกมนักสำรวจปฏิทิน (ป.2)</h1>
-        <p class="subtitle">ปฏิทินปี พ.ศ. 2569 — ฝึกอ่านวัน เดือน จำนวนวัน และนับวันล่วงหน้า/ย้อนหลัง</p>
+        <p class="subtitle">ปฏิทินปี พ.ศ. 2569 — ฝึกอ่านวัน เดือน และนับวัน</p>
       </div>
       <div class="stats">
         <div class="badge qnum" id="qCounter">ข้อที่ 1 / 10</div>
-        <div class="badge score" id="scoreBadge">⭐ คะแนน: 0</div>
-        <div class="badge streak" id="streakBadge">🔥 ต่อเนื่อง: 0</div>
+        <div class="badge score" id="scoreBadge">⭐ 0</div>
+        <div class="badge streak" id="streakBadge">🔥 0</div>
       </div>
     </header>
 
@@ -271,7 +359,7 @@
 
   <script>
     const YEAR_BE = 2569;
-    const YEAR_AD = YEAR_BE - 543; // ค.ศ. 2026 (ไม่ใช่ปีอธิกสุรทิน กุมภาพันธ์มี 28 วัน)
+    const YEAR_AD = YEAR_BE - 543; // ค.ศ. 2026
 
     const MONTHS = [
       { name: "มกราคม", days: 31 },
@@ -289,6 +377,7 @@
     ];
 
     const DOWS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+    const DOWS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
     const TOTAL_QUESTIONS = 10;
 
     let state = {
@@ -325,7 +414,6 @@
       const monthIndex = randInt(0, 11);
       const monthObj = MONTHS[monthIndex];
       const yearBE = YEAR_BE;
-      // คำนวณวันเริ่มต้นของเดือนตามปฏิทินจริงปี พ.ศ. 2569 (0 = อาทิตย์ ... 6 = เสาร์)
       const startDow = new Date(YEAR_AD, monthIndex, 1).getDay();
 
       if (type === "findDayOfWeek") {
@@ -440,9 +528,12 @@
         cells += `<div class="day-cell ${isSun} ${isHi}">${d}</div>`;
       }
 
-      const dHeaders = DOWS.map((name, idx) =>
-        `<div class="dow ${idx === 0 ? "sun" : ""}">${name}</div>`
-      ).join("");
+      const dHeaders = DOWS.map((name, idx) => `
+        <div class="dow ${idx === 0 ? "sun" : ""}">
+          <span class="dow-full">${name}</span>
+          <span class="dow-short">${DOWS_SHORT[idx]}</span>
+        </div>
+      `).join("");
 
       return `
         <div class="calendar-wrap">
@@ -456,11 +547,18 @@
     }
 
     function updateHeader() {
+      const isCompact = window.innerWidth < 600;
       document.getElementById("qCounter").textContent =
-        `ข้อที่ ${Math.min(state.qIndex + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
-      document.getElementById("scoreBadge").textContent = `⭐ คะแนน: ${state.score}`;
-      document.getElementById("streakBadge").textContent = `🔥 ต่อเนื่อง: ${state.streak}`;
+        isCompact
+          ? `ข้อ ${Math.min(state.qIndex + 1, TOTAL_QUESTIONS)}/${TOTAL_QUESTIONS}`
+          : `ข้อที่ ${Math.min(state.qIndex + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
+      document.getElementById("scoreBadge").textContent =
+        isCompact ? `⭐ ${state.score}` : `⭐ คะแนน: ${state.score}`;
+      document.getElementById("streakBadge").textContent =
+        isCompact ? `🔥 ${state.streak}` : `🔥 ต่อเนื่อง: ${state.streak}`;
     }
+
+    window.addEventListener("resize", updateHeader);
 
     function renderQuestion() {
       updateHeader();
@@ -474,13 +572,17 @@
 
       area.innerHTML = `
         <div class="question-box">${q.prompt}</div>
-        ${renderCalendar(q)}
-        <div class="choices" id="choicesBox">${buttonsHtml}</div>
-        <div class="feedback" id="feedbackBox"></div>
-        <div class="actions">
-          <button class="btn-primary" id="nextBtn" style="display:none;">
-            ${state.qIndex === TOTAL_QUESTIONS - 1 ? "ดูผลคะแนน" : "ข้อถัดไป →"}
-          </button>
+        <div class="game-layout">
+          ${renderCalendar(q)}
+          <div class="interaction-panel">
+            <div class="choices" id="choicesBox">${buttonsHtml}</div>
+            <div class="feedback" id="feedbackBox"></div>
+            <div class="actions">
+              <button class="btn-primary" id="nextBtn" style="display:none;">
+                ${state.qIndex === TOTAL_QUESTIONS - 1 ? "ดูผลคะแนน" : "ข้อถัดไป →"}
+              </button>
+            </div>
+          </div>
         </div>
       `;
 
@@ -547,8 +649,8 @@
         <div class="summary">
           <h2>จบเกมแล้ว!</h2>
           <div class="stars">${stars}</div>
-          <p style="font-size:1.25rem; font-weight:700;">คะแนนรวม: ${state.score} คะแนน</p>
-          <p style="color:var(--muted); font-size:1.05rem;">${msg}</p>
+          <p style="font-size:clamp(1.1rem, 3vw, 1.3rem); font-weight:700;">คะแนนรวม: ${state.score} คะแนน</p>
+          <p style="color:var(--muted); font-size:clamp(0.95rem, 2.5vw, 1.05rem);">${msg}</p>
           <div class="actions" style="justify-content:center; margin-top:24px;">
             <button class="btn-primary" id="replayBtn">เล่นใหม่อีกครั้ง</button>
           </div>
